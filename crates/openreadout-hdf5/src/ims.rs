@@ -668,7 +668,12 @@ impl Dataset for ImsDataset {
                         ))
                         .ok()
                 })
-                .map(|d| d.filters())
+                .and_then(|d| d.filters().ok())
+                .map(|f| {
+                    f.into_iter()
+                        .map(hdf5_pure::FilterId::get)
+                        .collect::<Vec<_>>()
+                })
                 .unwrap_or_default(),
         )
     }

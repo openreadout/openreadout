@@ -155,8 +155,9 @@ impl Rows {
         let big = ds.datatype().is_ok_and(|d| big_endian(&d));
         let filters: Vec<(u16, Vec<u32>)> = ds
             .filter_pipeline()
+            .unwrap_or_default()
             .into_iter()
-            .map(|f| (f.id, f.client_data))
+            .map(|f| (f.id().get(), f.client_data().to_vec()))
             .collect();
         // `hdf5-pure` allocates a contiguous dataset's whole storage, or a whole chunk, before
         // it finds the file too short: bound both by the file first, so a tiny file cannot make
@@ -221,7 +222,7 @@ impl Rows {
                         c.offset.first().copied().unwrap_or(0),
                         c.address,
                         c.storage_size,
-                        c.filter_mask,
+                        c.filter_mask().raw_bits(),
                     )
                 })
                 .collect();
@@ -568,7 +569,13 @@ pub(crate) fn open(input: &Input) -> Result<(MzmlDataset, Container)> {
     let rows = Arc::new(Rows::open(&file, XML_DATASET, raw.clone())?);
     let spectra = read_index(&file, "spectrum", &raw)?;
     let chromatograms = read_index(&file, "chromatogram", &raw)?;
-    let mut filters = rows.ds.filters();
+    let mut filters: Vec<u16> = rows
+        .ds
+        .filters()
+        .unwrap_or_default()
+        .into_iter()
+        .map(hdf5_pure::FilterId::get)
+        .collect();
     filters.sort_unstable();
     filters.dedup();
     let mut datasets = Vec::new();

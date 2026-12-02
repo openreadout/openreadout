@@ -133,7 +133,7 @@ impl Dataset for Hdf5Dataset {
             path: self.path.display().to_string(),
             size_bytes: self.fs.metadata(&self.path).map_or(0, |m| m.len()),
             format: Hdf5Reader.descriptor(),
-            format_version: Some(format!("superblock version {}", sb.version)),
+            format_version: Some(format!("superblock version {}", sb.version().get())),
             images: Vec::new(),
             tables: Vec::new(),
             spectra: Vec::new(),
