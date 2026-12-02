@@ -154,9 +154,15 @@ fn epoch_levels(o: &OutputChannel, sweep: u32) -> Vec<(u64, f64)> {
         .collect()
 }
 
-/// The command waveform of output `o` for sweep `sweep` (`n` samples), or `None` when its epochs
-/// run past the end of the sweep.
-pub fn command_sweep(o: &OutputChannel, sweep: u32, n: u64) -> Option<Vec<f64>> {
+/// Samples `window` of the command waveform of output `o` for sweep `sweep` (`n` samples), or
+/// `None` when its epochs run past the end of the sweep. Only the window is synthesized, so a
+/// header that declares a huge sweep costs no more than the samples asked for.
+pub fn command_sweep(
+    o: &OutputChannel,
+    sweep: u32,
+    n: u64,
+    window: std::ops::Range<u64>,
+) -> Option<Vec<f64>> {
     let holding = f64::from(o.holding_level);
     let last_level = |s: u32| -> f64 {
         epoch_levels(o, s)
@@ -217,47 +223,46 @@ pub fn command_sweep(o: &OutputChannel, sweep: u32, n: u64) -> Option<Vec<f64>> 
         pulse_period: 0,
         pulse_width: 0,
     });
-    let mut out = vec![0.0f64; usize::try_from(n).ok()?];
+    let (lo, hi) = (window.start, window.end.min(n));
+    let mut out = Vec::with_capacity(usize::try_from(hi.saturating_sub(lo)).ok()?);
     for (k, s) in segs.iter().enumerate() {
         let before = if k == 0 { s.level } else { segs[k - 1].level };
-        let len = s.end - s.start;
-        let chunk = out.get_mut(usize::try_from(s.start).ok()?..usize::try_from(s.end).ok()?)?;
-        match s.kind {
-            EpochKind::Ramp => linspace_into(chunk, before, s.level),
-            EpochKind::PulseTrain => {
-                chunk.fill(before);
-                if let Some(pulses) = len.checked_div(s.pulse_period) {
-                    for p in 0..pulses {
-                        let a = p * s.pulse_period;
-                        let b = (a + s.pulse_width).min(len);
-                        for v in &mut chunk[usize::try_from(a).ok()?..usize::try_from(b).ok()?] {
-                            *v = s.level;
-                        }
-                    }
-                }
-            }
-            _ => chunk.fill(s.level),
+        for i in s.start.max(lo)..s.end.min(hi) {
+            out.push(segment_value(s, before, i - s.start));
         }
     }
     Some(out)
 }
 
-/// `n` evenly spaced values from `a` to `b`, both included (`i × step + a`, the last set to `b`).
-fn linspace_into(out: &mut [f64], a: f64, b: f64) {
-    let n = out.len();
-    if n == 0 {
-        return;
+/// The value at position `j` of segment `s`, which starts from the level `before`.
+fn segment_value(s: &Segment, before: f64, j: u64) -> f64 {
+    let len = s.end - s.start;
+    match s.kind {
+        // `len` evenly spaced values from `before` to the level, both included
+        EpochKind::Ramp => {
+            if len == 1 {
+                before
+            } else if j + 1 == len {
+                s.level
+            } else {
+                let step = (s.level - before) / (len - 1) as f64;
+                if step == 0.0 {
+                    before
+                } else {
+                    j as f64 * step + before
+                }
+            }
+        }
+        // whole periods only: a pulse of `pulse_width` samples at the start of each
+        EpochKind::PulseTrain => {
+            let pulses = len.checked_div(s.pulse_period).unwrap_or(0);
+            let in_pulse = s.pulse_period > 0
+                && j / s.pulse_period < pulses
+                && j % s.pulse_period < s.pulse_width;
+            if in_pulse { s.level } else { before }
+        }
+        _ => s.level,
     }
-    if n == 1 {
-        out[0] = a;
-        return;
-    }
-    let div = (n - 1) as f64;
-    let step = (b - a) / div;
-    for (i, v) in out.iter_mut().enumerate() {
-        *v = if step == 0.0 { a } else { i as f64 * step + a };
-    }
-    out[n - 1] = b;
 }
 
 #[cfg(test)]
@@ -306,7 +311,7 @@ mod tests {
             false,
         );
         // 128 samples: 2 pre-sweep samples, then 4 + 3 + 6, then holding
-        let w = command_sweep(&o, 1, 128).unwrap();
+        let w = command_sweep(&o, 1, 128, 0..128).unwrap();
         assert_eq!(&w[..2], &[-70.0, -70.0]);
         assert_eq!(&w[2..6], &[-40.0; 4]);
         assert_eq!(&w[6..9], &[-40.0, -20.0, 0.0]);
@@ -314,11 +319,11 @@ mod tests {
         assert!(w[15..].iter().all(|v| *v == -70.0));
         // "use last epoch level": sweep 1 starts and ends at sweep 0's / its own last level
         let o = out(vec![epoch(EpochKind::Step, -50.0, 10.0, 4, 0, 0)], true);
-        let w = command_sweep(&o, 1, 128).unwrap();
+        let w = command_sweep(&o, 1, 128, 0..128).unwrap();
         assert_eq!((w[0], w[2], w[127]), (-50.0, -40.0, -40.0));
         // epochs longer than the sweep: not synthesized
         let o = out(vec![epoch(EpochKind::Step, 1.0, 0.0, 400, 0, 0)], false);
-        assert!(command_sweep(&o, 0, 128).is_none());
+        assert!(command_sweep(&o, 0, 128, 0..128).is_none());
         assert!(!epochs_fit(&o, 0, 128));
     }
 
@@ -336,7 +341,7 @@ mod tests {
         for n in [8, 12, 13, 128, 1000] {
             assert_eq!(
                 epochs_fit(&o, 0, n),
-                command_sweep(&o, 0, n).is_some(),
+                command_sweep(&o, 0, n, 0..n).is_some(),
                 "n={n}"
             );
         }
@@ -346,6 +351,29 @@ mod tests {
         let o = out(vec![grow], false);
         assert!(epochs_fit(&o, 0, 128));
         assert!(!epochs_fit(&o, 2, 128));
-        assert!(command_sweep(&o, 2, 128).is_none());
+        assert!(command_sweep(&o, 2, 128, 0..128).is_none());
+    }
+
+    #[test]
+    fn a_window_matches_the_whole_sweep() {
+        let o = out(
+            vec![
+                epoch(EpochKind::Step, -50.0, 10.0, 4, 0, 0),
+                epoch(EpochKind::Ramp, 0.0, 0.0, 3, 0, 0),
+                epoch(EpochKind::PulseTrain, 20.0, 0.0, 7, 3, 1),
+            ],
+            false,
+        );
+        let whole = command_sweep(&o, 1, 128, 0..128).unwrap();
+        for (lo, hi) in [(0, 1), (5, 17), (10, 128), (127, 128), (128, 128)] {
+            assert_eq!(
+                command_sweep(&o, 1, 128, lo..hi).unwrap(),
+                &whole[lo as usize..hi as usize],
+                "{lo}..{hi}"
+            );
+        }
+        // a huge declared sweep only costs the window
+        let w = command_sweep(&o, 1, 1 << 40, 0..16).unwrap();
+        assert_eq!(w.len(), 16);
     }
 }

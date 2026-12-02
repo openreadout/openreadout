@@ -17,3 +17,7 @@ The ParaVision manuals were not consulted.
 ## 2026-10-23 — technique (Richard Zimring with Claude as assistant)
 
 ParaVision writes MRI data only, so the experiment's technique is `OBI:0002985` (magnetic resonance imaging assay) instead of the light-microscopy default. Corpus file: `brukerapi-pv7-lego-phantom-e6`. Prior art: none.
+
+## 2026-12-02 — fuzzing
+
+The nightly `whole_paravision` run (issue #152) found frame-group counts whose product overflowed a 64-bit multiplication. The crash input had expired, so two inputs were built by hand: three frame groups of 4 billion frames each, and a `VisuCoreSize` and `VisuCoreFrameCount` whose byte total does not fit in 64 bits. Frame groups whose product overflows now fall back to listing frames as T, as for any other mismatch with the frame count. A byte total that overflows is a corrupt file. The inputs are `crates/openreadout-medical/tests/fixtures/malformed/bundle-whole_paravision-*.bin`. Prior art: none.

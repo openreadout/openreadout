@@ -3,13 +3,19 @@
 //! hts-specs).
 
 use super::io::{Cursor, DecodeResult};
-use super::rans::{MAX_OUT, unpack};
+use super::rans::{MAX_OUT, pack_meta, unpack};
+
+/// How many zero bytes the range decoder may read past the end of its stream. The encoder
+/// flushes its whole state, so a sound stream needs few or none; a stream that keeps reading
+/// zeros is decoding symbols that its bytes do not hold.
+const PAST_END: u32 = 4;
 
 /// The range decoder.
 pub(crate) struct RangeDecoder<'a> {
     r: Cursor<'a>,
     range: u32,
     code: u32,
+    past_end: u32,
 }
 
 impl<'a> RangeDecoder<'a> {
@@ -22,6 +28,7 @@ impl<'a> RangeDecoder<'a> {
             r,
             range: u32::MAX,
             code: code as u32,
+            past_end: 0,
         })
     }
 
@@ -42,7 +49,15 @@ impl<'a> RangeDecoder<'a> {
             }
             self.range <<= 8;
             // past the end the stream reads as zeros, as the encoder flushed its state
-            let b = if self.r.is_empty() { 0 } else { self.r.u8()? };
+            let b = if self.r.is_empty() {
+                self.past_end += 1;
+                if self.past_end > PAST_END {
+                    return Err("arithmetic stream ends before its symbols do".into());
+                }
+                0
+            } else {
+                self.r.u8()?
+            };
             self.code = (self.code << 8) | u32::from(b);
         }
         Ok(())
@@ -181,7 +196,8 @@ fn decode_at(r: &mut Cursor, len: Option<usize>, depth: u32) -> DecodeResult<Vec
     }
     let flags = r.u8()?;
     let mut len = if flags & NOSIZE == 0 {
-        r.uint7_len(MAX_OUT, "arithmetic block")?
+        // a stripe (or a block) of known size must not declare more
+        r.uint7_len(len.unwrap_or(MAX_OUT), "arithmetic block")?
     } else {
         len.ok_or_else(|| "arithmetic stream without a size".to_string())?
     };
@@ -209,9 +225,7 @@ fn decode_at(r: &mut Cursor, len: Option<usize>, depth: u32) -> DecodeResult<Vec
     }
     let mut pack = None;
     if flags & PACK != 0 {
-        let nsym = r.u8()? as usize;
-        let p = r.take(nsym)?.to_vec();
-        let plen = r.uint7_len(MAX_OUT, "packed data")?;
+        let (p, plen) = pack_meta(r, len)?;
         pack = Some((p, len));
         len = plen;
     }
