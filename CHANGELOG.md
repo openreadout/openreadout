@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-02
+
 In short:
 
 - **2D NMR.** OpenReadout transforms 2D FIDs (including non-uniformly sampled ones), draws 2D spectra as contour plots with projections, picks and integrates cross peaks, and exports the matrix or any slice.
