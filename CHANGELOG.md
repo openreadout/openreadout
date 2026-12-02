@@ -4,11 +4,55 @@ All notable changes to this project are documented here. The format is based on 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-02
+
+In short:
+
+- **2D NMR.** OpenReadout transforms 2D FIDs (including non-uniformly sampled ones), draws 2D spectra as contour plots with projections, picks and integrates cross peaks, and exports the matrix or any slice.
+- **Ten new formats.** EEG (EDF/BDF, BrainVision, EEGLAB), Igor Pro, Andor SIF, DeltaVision, MGF, CRAM, NI TDMS and Bruker flex MALDI spectra.
+- **More formats checked to high assurance.** More than 25 formats reached high, among them CZI, DICOM, NIfTI, BAF, FASTQ, BAM, POD5, Chromeleon and MIRAX, and the work turned up and fixed value errors in Chromeleon, Shimadzu, TRIOS, MIRAX and BAF files.
+- **The demo opens URLs.** The browser demo opens a file or an OME-Zarr folder from a URL and fetches only the parts it needs to show.
+
 ### Added
 
+- 2D NMR spectra end to end. `--process` transforms 2D FIDs with QF, QSEQ, TPPI, States, States-TPPI or Echo-Antiecho in the indirect dimension, taking window, size, phases, linear prediction and first-point scaling from the stored processing parameters. DOSY, relaxation and Spinsolve series are read as pseudo-2D stacks with the varied parameter alongside. Non-uniformly sampled data are reconstructed by iterative soft thresholding, and `--nus default|zero-fill|ist[:ITERATIONS]` chooses the method. Checked against TopSpin's stored `2rr` spectra and reconstructions, and against nmrglue.
+- `analyze nmr-peaks` picks cross peaks on stored (`2rr`) or processed 2D spectra, with a shift per dimension, height, sign, widths and volume, and flags for diagonal peaks, missing symmetric partners and t1 noise ridges. `--slice` and `--sweep` analyse a row, column or projection as a 1D spectrum. Rows are read lazily inside the requested ppm range, so large spectra don't need to fit in memory.
+- `preview` and `plot` draw 2D spectra as contours with projections on both axes, with negative contours in their own colour (the CH₂ peaks of an edited HSQC). The MCP viewer shows the same 2D view. `trace`, `export` and `preview` take `--process` and `--slice` on 2D data, and `export` writes the matrix as CSV, Parquet or Arrow, or as a 2D JCAMP-DX file.
+- The NMR readers decode Bruker processed data of any dimension, describe the indirect dimensions in every reader, read list files (`vdlist`, `difflist`, …) as tables, and read 2D JCAMP-DX spectra.
+- Igor Pro waves and experiments (`igor`: `.ibw`, `.pxp`), each numeric wave as a trace or an image and the text waves, variables, notes and procedures as metadata. Andor SIF files (`andor-sif`), with single-row frames as a calibrated trace and background, reference and live blocks. DeltaVision images (`deltavision`: `.dv`, `.r3d`) in all three section orders and both byte orders.
+- Mascot Generic Format peak lists (`mgf`), CRAM read files (`cram`, passing all 197 hts-specs codec test vectors and checking an embedded reference against its MD5), NI TDMS recordings (`ni-tdms`, including DAQmx raw data), and Bruker flex MALDI-TOF spectra (`bruker-flex`), with a note on LIFT spectra about their calibration.
 - EEG and polysomnography recordings in the European Data Format: EDF, EDF+, BDF and BDF+ (`edf`), with one trace per sample rate, EDF+ annotations as a table and discontinuous EDF+D recordings as sweeps. Checked against pyedflib and MNE-Python.
 - BrainVision recordings (`brainvision`: `.vhdr` header, `.vmrk` markers, `.eeg` samples) in INT_16, UINT_16, INT_32, IEEE_FLOAT_32 or ASCII, multiplexed or vectorized, with the markers as a table and marker-based segments as sweeps. Checked against MNE-Python and Neo.
 - EEGLAB datasets (`eeglab`: `.set` MAT-files, with the samples inside or in a `.fdt`), continuous or epoched, with `EEG.event` as a table. A pure-Rust reader of level-5 MAT-files (compressed or not) underlies it, and MAT 7.3 (HDF5) files are read through `hdf5-pure`. Checked against SciPy, pymatreader and MNE-Python.
+- `info` reports more about the writer: the DICOM implementation version, the last program in a BAM `@PG` chain, the FASTQ title convention, the TDT Synapse version, the RASX archive version and the LightCycler software version.
+- The browser demo opens a file or an OME-Zarr folder from a URL (S3, Zenodo, Figshare and so on) and fetches only the parts it needs. The WebAssembly build reads OME-Zarr and reads files, folders and stores lazily over HTTP.
+
+### Changed
+
+- Over HTTP, OME-Zarr plates fetch their wells together and read only the first field in full, so an IDR plate of 96 wells × 9 fields opens with about 108 requests instead of 24,000.
+- The browser demo was reworked: zoom and pan keep a steady camera (wheel, drag, pinch, double-click to reset), OpenReadout runs in a Web Worker, pictures are cached per view, and a dimmed picture with a progress label stays on screen while the next one draws.
+- In the MCP viewer, dragging an image pans it and Shift-drag or **Select** selects a region. The scale bar keeps one length and changes only its label, and the title bar shows what the file holds.
+- `info` gives ParaVision scans the MRI technique and DICOM files the technique of their modality (MRI, CT, PET) instead of light microscopy.
+
+### Fixed
+
+- Chromeleon: on rider peaks whose stored baseline slope disagrees with its two stored points, peaks are integrated above the line between the points, as Chromeleon does.
+- Shimadzu: a channel's time axis starts at the start time stored in its status record.
+- TRIOS: storage and loss moduli subtract the instrument compliance stored in the file, as TRIOS does. They were up to 20% low on stiff samples.
+- MIRAX: the image size rounds the level-0 overlap up, matching OpenSlide.
+- Bruker BAF: zlib-compressed float32 profiles (solariX XR) are read instead of refused.
+- NeXus: a `_master` file whose contents say NXmx is read as NXmx and not as plain HDF5.
+- MRC: files that declare an extended header but don't contain one are read from byte 1024, with a `check` warning, instead of being called truncated.
+- 1D spectra from DSPFVS 11/12 consoles no longer come out inverted with the stored phases.
+- `plot`: channels picked from one trace are named by channel, so `facet: "series"` splits them, and facets far apart get their own y range.
+- The MCP viewer no longer clips the scale bar in host-sized frames, and a reused viewer shows the new file's outline.
+- MCP argument coercion leaves a list as sent when the schema offers several list shapes. It used to rewrite `integrate` regions.
+- Damaged TDMS, DeltaVision, SGD, FCS, ND2, DCIMG, FAST5, POD5 and ParaVision files give clean errors instead of panicking, and damaged ABF files and CRAM codec streams no longer allocate gigabytes or decode for seconds (found by the fuzzer).
+- NWB: ElectricalSeries traces report their electrode row (`extra.electrode`), which an older HDF5 reader missed.
+
+### Security
+
+- Updated calamine to 0.38, whose OLE2 parser could panic or allocate without bound on a malformed file (RUSTSEC-2026-0436), and libz-sys, rmcp and parquet for RUSTSEC-2026-0418, -0544, -0462 and -0595.
 
 ## [0.4.0] - 2026-10-17
 

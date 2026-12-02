@@ -1467,7 +1467,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "openreadout-abf"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1475,7 +1475,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-agilent-ms"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-codecs",
  "openreadout-core",
@@ -1484,7 +1484,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-arrow"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "arrow-array",
  "arrow-buffer",
@@ -1501,7 +1501,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-assay"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "openreadout-figure",
@@ -1512,7 +1512,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-batch"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "arrow-array",
  "arrow-schema",
@@ -1535,7 +1535,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-benchtop"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1543,7 +1543,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-biophys"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "base64 0.23.1",
  "openreadout-core",
@@ -1553,7 +1553,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-blackrock"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1561,7 +1561,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-bruker-tims"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-codecs",
  "openreadout-core",
@@ -1570,7 +1570,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-ce"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -1583,7 +1583,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-chrom"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "miniz_oxide 0.9.1",
  "openreadout-codecs",
@@ -1594,7 +1594,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-codecs"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "dicom-toolkit-jpeg2000",
  "flate2",
@@ -1612,7 +1612,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-core"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crc32fast",
  "glob",
@@ -1628,7 +1628,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-czi"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-codecs",
  "openreadout-core",
@@ -1639,7 +1639,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-dcimg"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1647,7 +1647,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-diffraction"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1655,7 +1655,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-dv"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1663,7 +1663,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-echem"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "crc32fast",
  "openreadout-core",
@@ -1673,7 +1673,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-em"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "hdf5-pure",
  "openreadout-core",
@@ -1685,7 +1685,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-ephys"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "flate2",
  "hdf5-pure",
@@ -1696,7 +1696,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-epr"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1704,7 +1704,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-fcs"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "roxmltree",
@@ -1713,7 +1713,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-figure"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "miniz_oxide 0.9.1",
  "openreadout-core",
@@ -1724,7 +1724,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-fplc"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "base64 0.23.1",
  "openreadout-core",
@@ -1799,7 +1799,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-gel"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "roxmltree",
@@ -1808,7 +1808,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-hcs"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "openreadout-tiff",
@@ -1819,7 +1819,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-hdf5"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "hdf5-pure",
  "openreadout-codecs",
@@ -1832,7 +1832,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-igor"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1840,7 +1840,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-index"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "arrow-array",
  "arrow-schema",
@@ -1859,7 +1859,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-intan"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1867,11 +1867,11 @@ dependencies = [
 
 [[package]]
 name = "openreadout-jpegxr"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "openreadout-lif"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-codecs",
  "openreadout-core",
@@ -1883,7 +1883,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-medical"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "flate2",
  "miniz_oxide 0.9.1",
@@ -1896,7 +1896,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-mzml"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "hdf5-pure",
  "openreadout-codecs",
@@ -1910,7 +1910,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-nd2"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-codecs",
  "openreadout-core",
@@ -1920,7 +1920,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-neuralynx"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -1928,7 +1928,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-nmr"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "schemars",
@@ -1938,7 +1938,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-oif"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "openreadout-tiff",
@@ -1947,7 +1947,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-oir"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "roxmltree",
@@ -1956,7 +1956,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-ometiff"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "flate2",
  "openreadout-core",
@@ -1973,7 +1973,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-omezarr"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "openreadout-ometiff",
@@ -1987,7 +1987,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-plate"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "calamine",
  "miniz_oxide 0.9.1",
@@ -2000,7 +2000,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-plexon"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2008,7 +2008,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-qpcr"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "calamine",
  "miniz_oxide 0.9.1",
@@ -2021,7 +2021,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-quant"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "openreadout-figure",
@@ -2033,7 +2033,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-sciex"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2041,7 +2041,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-seq"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "arrow-ipc",
  "bzip2-rs",
@@ -2062,7 +2062,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-sif"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2070,7 +2070,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-signal"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "schemars",
@@ -2080,7 +2080,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-spectro"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-codecs",
  "openreadout-core",
@@ -2089,7 +2089,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-spikeglx"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2097,7 +2097,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-tdms"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2105,7 +2105,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-thermal"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2113,7 +2113,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-thermo"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2121,7 +2121,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-tiff"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-codecs",
  "openreadout-core",
@@ -2132,7 +2132,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-vsi"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-codecs",
  "openreadout-core",
@@ -2142,7 +2142,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-waters"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2150,7 +2150,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-wsi"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "base64 0.23.1",
  "openreadout-codecs",
@@ -2163,7 +2163,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-xrd"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "roxmltree",
@@ -2172,7 +2172,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-zarr"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "flate2",
  "openreadout-codecs",
@@ -2184,7 +2184,7 @@ dependencies = [
 
 [[package]]
 name = "openreadout-zvi"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "openreadout-core",
  "serde_json",
@@ -2270,9 +2270,9 @@ checksum = "df94ce210e5bc13cb6651479fa48d14f601d9858cfe0467f43ae157023b938d3"
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkg-config"
