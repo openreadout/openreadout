@@ -439,10 +439,15 @@ impl DcimgLayout {
         let Some((f, _)) = self.footer else {
             return Ok(());
         };
-        let blk = read_block(file, path, f, 0x100, self.file_len)?;
-        let (Some(ver), Some(second), Some(size)) =
+        // The footer offset comes from the session header, so it can lie anywhere up to
+        // `u64::MAX`: only read the footer fields when all of them are inside the file.
+        let fields = if f.checked_add(0x2c).is_some_and(|end| end <= self.file_len) {
+            let blk = read_block(file, path, f, 0x100, self.file_len)?;
             (blk.u32_at(f), blk.u64_at(f + 8), blk.u32_at(f + 0x28))
-        else {
+        } else {
+            (None, None, None)
+        };
+        let (Some(ver), Some(second), Some(size)) = fields else {
             self.problems.push(Problem {
                 code: "truncated",
                 detail: format!(

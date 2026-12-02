@@ -81,3 +81,8 @@ with `vbz_h5py_plugin` (ONT, MPL-2.0).
   MinKNOW 24.11.8, 5 kHz).
 - Ground truth: the `pod5` package (MPL-2.0), run as a black box (`oracle/seq_oracle.py`). Every
   read matched with the reader unchanged; nothing new was inferred.
+
+## 2026-12-02 — fuzz crash: sample counts that sum past `u64::MAX` (#158)
+
+- Input: a `whole_fast5` nightly crash (`crates/openreadout-seq/tests/fixtures/malformed/file-fuzz-fast5-sample-total-overflow.fast5`). No prior art consulted.
+- The reads table summary added up each read's sample count from the file without a checked add. A file whose counts overflow a 64-bit total is now corrupt (exit 4), for FAST5 and POD5 alike. Valid files read the same.
