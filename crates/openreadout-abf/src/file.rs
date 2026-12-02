@@ -501,8 +501,11 @@ fn nonempty(s: Option<String>) -> Option<String> {
 
 /// Sweep extents: from the synch array when it lists one entry per sweep with differing lengths
 /// (variable-length acquisition), otherwise equal division of the data.
+///
+/// `held` is the number of samples (all channels) the file holds after the data offset.
 fn layout_sweeps(
     total_samples: u64,
+    held: u64,
     channels: u64,
     sweep_count: u64,
     (synch, synch_unit_us): (&[(i32, i32)], f32),
@@ -566,6 +569,17 @@ fn layout_sweeps(
             ),
         ));
         sweep_count = per_channel.max(1);
+    }
+    // Likewise for the samples the file holds: the declared total is a header field too.
+    let held_per_channel = (held / channels).max(1);
+    if sweep_count > held_per_channel {
+        findings.push(Finding::warning(
+            "sweep_count_exceeds_samples",
+            format!(
+                "the header declares {sweep_count} sweeps but the file holds {held_per_channel} samples per channel; {held_per_channel} sweeps are listed"
+            ),
+        ));
+        sweep_count = held_per_channel;
     }
     let len = per_channel / sweep_count;
     if !per_channel.is_multiple_of(sweep_count) {
@@ -894,6 +908,7 @@ fn parse_abf1(f: &mut SourceFile, path: &Path, head: Block, file_len: u64) -> Re
         .then_some(f64::from(episode_interval));
     let sweeps = layout_sweeps(
         u64::try_from(acq_len).unwrap_or(0),
+        file_len.saturating_sub(data_offset) / sample_format.width(),
         nch as u64,
         sweep_count,
         (&synch, synch_unit),
@@ -1355,6 +1370,7 @@ fn parse_abf2(f: &mut SourceFile, path: &Path, head: &Block, file_len: u64) -> R
         .then_some(f64::from(episode_interval));
     let sweeps = layout_sweeps(
         data.entry_count,
+        file_len.saturating_sub(data.offset) / sample_format.width(),
         nch,
         sweep_count,
         (&synch, synch_unit),

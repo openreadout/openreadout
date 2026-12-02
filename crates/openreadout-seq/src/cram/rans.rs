@@ -283,7 +283,8 @@ fn nx16_order1(r: &mut Cursor, len: usize, n: usize) -> DecodeResult<Vec<u8>> {
     }
     let owned;
     let mut src: Cursor = if comp & 1 != 0 {
-        let u_size = r.uint7_len(MAX_OUT, "rANS order-1 table")?;
+        // 256 contexts of 256 frequencies of at most 3 bytes each, and the alphabet
+        let u_size = r.uint7_len(1 << 20, "rANS order-1 table")?;
         let c_size = r.uint7_len(MAX_OUT, "rANS order-1 table")?;
         let c_data = r.take(c_size)?;
         owned = nx16_order0(&mut Cursor::new(c_data), u_size, 4)?;
@@ -349,12 +350,17 @@ fn nx16_order1(r: &mut Cursor, len: usize, n: usize) -> DecodeResult<Vec<u8>> {
     Ok(out)
 }
 
-/// The pack metadata: symbol map and the packed length.
-fn pack_meta(r: &mut Cursor) -> DecodeResult<(Vec<u8>, usize)> {
+/// The pack metadata of `len` unpacked symbols: the symbol map and the packed length. Both
+/// are checked before the packed data is decoded: at most 16 symbols, and packing never makes
+/// the data longer.
+pub(crate) fn pack_meta(r: &mut Cursor, len: usize) -> DecodeResult<(Vec<u8>, usize)> {
     let nsym = r.u8()? as usize;
+    if !(1..=16).contains(&nsym) {
+        return Err(format!("bit packing with {nsym} symbols"));
+    }
     let p = r.take(nsym)?.to_vec();
-    let len = r.uint7_len(MAX_OUT, "packed data")?;
-    Ok((p, len))
+    let plen = r.uint7_len(len, "packed data")?;
+    Ok((p, plen))
 }
 
 /// Expand bit-packed data to `len` symbols (CRAMcodecs `DecodePack`).
@@ -393,9 +399,21 @@ pub(crate) fn unpack(data: &[u8], p: &[u8], len: usize) -> DecodeResult<Vec<u8>>
 }
 
 /// Run-length metadata of rANS Nx16: which symbols carry runs, and the run lengths.
-fn rle_meta(r: &mut Cursor, n: usize) -> DecodeResult<([bool; 256], Vec<u8>, usize)> {
+/// `out_len` is the expanded length, which bounds the run-length data.
+fn rle_meta(
+    r: &mut Cursor,
+    n: usize,
+    out_len: usize,
+) -> DecodeResult<([bool; 256], Vec<u8>, usize)> {
     let meta_len = r.uint7_len(2 * MAX_OUT, "RLE metadata")?;
-    let len = r.uint7_len(MAX_OUT, "RLE data")?;
+    let len = r.uint7_len(out_len, "RLE data")?;
+    // the symbol list, then at most one run length (5 bytes at most) per data byte
+    if meta_len / 2 > len.saturating_mul(5).saturating_add(257) {
+        return Err(format!(
+            "RLE metadata of {} bytes for {len} bytes of data",
+            meta_len / 2
+        ));
+    }
     let meta = if meta_len & 1 != 0 {
         r.take(meta_len / 2)?.to_vec()
     } else {
@@ -458,7 +476,8 @@ fn decode_nx16_at(r: &mut Cursor, len: Option<usize>, depth: u32) -> DecodeResul
     }
     let flags = r.u8()?;
     let mut len = if flags & NOSIZE == 0 {
-        r.uint7_len(MAX_OUT, "rANS Nx16 block")?
+        // a stripe (or a block) of known size must not declare more
+        r.uint7_len(len.unwrap_or(MAX_OUT), "rANS Nx16 block")?
     } else {
         len.ok_or_else(|| "rANS Nx16 stream without a size".to_string())?
     };
@@ -494,13 +513,13 @@ fn decode_nx16_at(r: &mut Cursor, len: Option<usize>, depth: u32) -> DecodeResul
     let n = if flags & N32 != 0 { 32 } else { 4 };
     let mut pack = None;
     if flags & PACK != 0 {
-        let (p, plen) = pack_meta(r)?;
+        let (p, plen) = pack_meta(r, len)?;
         pack = Some((p, len));
         len = plen;
     }
     let mut rle = None;
     if flags & RLE != 0 {
-        let (runs, meta, rlen) = rle_meta(r, n)?;
+        let (runs, meta, rlen) = rle_meta(r, n, len)?;
         rle = Some((runs, meta, len));
         len = rlen;
     }

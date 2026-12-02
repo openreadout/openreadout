@@ -75,19 +75,18 @@ impl AbfDataset {
         let n = max_samples
             .min(s.sample_count - first_sample)
             .min(MAX_READ_SAMPLES);
-        let lo = usize::try_from(first_sample).unwrap_or(usize::MAX);
-        let hi = usize::try_from(first_sample + n).unwrap_or(usize::MAX);
+        let window = first_sample..first_sample + n;
         let mut channels = Vec::with_capacity(self.command.outputs.len());
         for &i in &self.command.outputs {
             let out = &file.outputs[i];
-            let wave = command_sweep(out, sweep, s.sample_count).ok_or_else(|| {
+            let wave = command_sweep(out, sweep, s.sample_count, window.clone()).ok_or_else(|| {
                 Error::unsupported(
                     FORMAT_ID,
                     format!("DAC {} epochs run past the end of sweep {sweep}", out.index),
                     "The command waveform is not synthesized for this sweep; the epoch table is in `info` (trace 0, extra.outputs).",
                 )
             })?;
-            channels.push(wave.get(lo..hi).map(<[f64]>::to_vec).unwrap_or_default());
+            channels.push(wave);
         }
         Ok(Trace {
             trace: 1,
