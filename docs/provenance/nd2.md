@@ -156,3 +156,8 @@ decoding and copy avoidance. The common plane-size guard also enforces the 4 GiB
 **Why.** On `ome-aryeh-rfp-h2a-cells-02` (OME sample directory `ND2/aryeh`, already in the corpus) `check` said OK while `stats` over the whole file exited 4 ("frame chunk ImageDataSeq|973! missing"). The chunk map holds `ImageDataSeq|0!` to `|2899!` without 973: 2899 chunks, the number the sequence count declares, so the count test passed. The nd2 package (BSD-3-Clause, run) returns zeros for frame 973.
 
 **Rule implemented.** `check` lists every frame index below the sequence count that has no chunk (`missing_planes`, an error). Reading a plane stored in such a frame still exits 4; we do not make up zeros.
+
+## 2026-12-02 — fuzz crash: chunk end past `u64::MAX` in `check` (#157)
+
+- Input: the `whole_nd2` nightly crash (`crates/openreadout-nd2/tests/fixtures/malformed/file-fuzz-chunk-end-overflow.nd2`). No prior art consulted.
+- `check` added a chunk's payload offset and its declared length without a checked add, so a chunk header declaring a length near `u64::MAX` overflowed. Such a chunk is now reported as extending past the end of the file. Valid files read the same.

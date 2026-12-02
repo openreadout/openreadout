@@ -155,7 +155,7 @@ impl NanoporeDataset {
         signal: Box<dyn SignalSource>,
         mut extra: BTreeMap<String, Value>,
         mut vendor: serde_json::Map<String, Value>,
-    ) -> Self {
+    ) -> Result<Self> {
         let rate_of = |r: &ReadMeta| r.sample_rate.filter(|x| *x > 0.0);
         let mut t = MemTable::new(
             "reads",
@@ -200,7 +200,21 @@ impl NanoporeDataset {
             t.col("calibration_scale").push(Some(r.scale));
         }
         t.extra.insert("kind".into(), json!("nanopore_reads"));
-        let total_samples: u64 = reads.iter().filter_map(|r| r.num_samples).sum();
+        let total_samples = reads
+            .iter()
+            .filter_map(|r| r.num_samples)
+            .try_fold(0u64, u64::checked_add)
+            .ok_or_else(|| {
+                let format = if descriptor.id == pod5::FORMAT_ID {
+                    pod5::FORMAT_ID
+                } else {
+                    fast5::FORMAT_ID
+                };
+                Error::corrupt(
+                    format,
+                    "the reads declare more samples in total than a 64-bit count holds",
+                )
+            })?;
         durations.sort_by(f64::total_cmp);
         let total_s: f64 = durations.iter().sum();
         let n50 = {
@@ -274,7 +288,7 @@ impl NanoporeDataset {
                     .collect(),
             ),
         );
-        NanoporeDataset {
+        Ok(NanoporeDataset {
             descriptor,
             path: path.to_path_buf(),
             size,
@@ -286,7 +300,7 @@ impl NanoporeDataset {
             extra,
             vendor: Value::Object(vendor),
             cached: None,
-        }
+        })
     }
 
     fn raw(&mut self, read: usize) -> Result<&[i16]> {
@@ -668,7 +682,7 @@ impl FormatReader for Pod5Reader {
             Box::new(p.signal),
             extra,
             vendor,
-        )))
+        )?))
     }
 
     fn reads_any_source(&self) -> bool {
@@ -743,7 +757,7 @@ impl FormatReader for Fast5Reader {
             Box::new(f.signal),
             extra,
             serde_json::Map::new(),
-        )))
+        )?))
     }
 
     fn reads_any_source(&self) -> bool {

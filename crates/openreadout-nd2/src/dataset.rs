@@ -1711,7 +1711,11 @@ impl Dataset for Nd2Dataset {
                             )
                             .at(e.chunk_offset),
                         );
-                    } else if hd.payload_offset + hd.data_len > file_len {
+                    } else if hd
+                        .payload_offset
+                        .checked_add(hd.data_len)
+                        .is_none_or(|end| end > file_len)
+                    {
                         r.push(
                             Finding::error(
                                 "truncated",

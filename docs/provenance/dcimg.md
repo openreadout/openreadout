@@ -28,3 +28,8 @@ Rules: `docs/legal/clean-room-policy.md`. Each entry: date, who, corpus files, p
 **Corpus files:** every development input of this format on disk (`corpus/assurance/evidence.json` lists them); no held-out file.
 **Prior art consulted:** none.
 **What was done.** No parsing logic changed. The reader declares an assurance profile (docs/assurance.md) that fingerprints each file from this reader's own normalized output: the frame layout, binning, the restored overwritten row pixels (reported as an applied correction) and truncation. The table of validated feature values and the confidence level are generated from the development corpus by `cargo xtask assurance-audit`.
+
+## 2026-12-02 — fuzz crash: footer offset past `u64::MAX` (#143)
+
+- Input: a `whole_dcimg` nightly crash (`crates/openreadout-dcimg/tests/fixtures/malformed/file-fuzz-footer-offset-overflow.dcimg`). No prior art consulted.
+- The version 7 footer offset is the session offset plus the session data size from the header, so it can be any 64-bit value. The reader added field offsets to it before checking that it lies in the file. A footer whose fields lie outside the file is now reported as missing (`truncated`). Valid files read the same.
