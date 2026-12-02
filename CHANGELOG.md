@@ -45,7 +45,12 @@ In short:
 - `plot`: channels picked from one trace are named by channel, so `facet: "series"` splits them, and facets far apart get their own y range.
 - The MCP viewer no longer clips the scale bar in host-sized frames, and a reused viewer shows the new file's outline.
 - MCP argument coercion leaves a list as sent when the schema offers several list shapes. It used to rewrite `integrate` regions.
-- Damaged TDMS, DeltaVision, SGD and FCS files give clean errors instead of panicking or running for a long time (found by the fuzzer).
+- Damaged TDMS, DeltaVision, SGD, FCS, ND2, DCIMG, FAST5, POD5 and ParaVision files give clean errors instead of panicking, and damaged ABF files and CRAM codec streams no longer allocate gigabytes or decode for seconds (found by the fuzzer).
+- NWB: ElectricalSeries traces report their electrode row (`extra.electrode`), which an older HDF5 reader missed.
+
+### Security
+
+- Updated calamine to 0.38, whose OLE2 parser could panic or allocate without bound on a malformed file (RUSTSEC-2026-0436), and libz-sys, rmcp and parquet for RUSTSEC-2026-0418, -0544, -0462 and -0595.
 
 ## [0.4.0] - 2026-10-17
 
