@@ -20,3 +20,13 @@ CRAM is an open specification of the GA4GH / samtools hts-specs project, so the 
 **Inferred from the corpus:**
 - cramtools-written files (`cram-htslib-ce5b-java`, `cram-htslib-auxf-java`) store HUFFMAN encodings with an empty alphabet for series that hold no values.
 - Two external blocks of one slice with the same content id, one holding read names and one the embedded reference (`cram-samtools-mpileup1-v31`, samtools `test/cram_size/mpileup.1.cram`): the reference is the block whose MD5 matches the slice. htslib takes the other block, so the file is not compared with pysam (`oracle_skip`).
+
+## 2026-12-02 — fuzzing
+
+The nightly `seq_cram_codecs` runs (issue #149) found arithmetic-coder and name-tokeniser streams of a few bytes that took 5 to 25 seconds to decode. The range decoder read zeros past the end of its stream to fill a declared output of up to 256 MiB. These checks now stop such inputs in milliseconds:
+- The range decoder stops after 4 zero bytes past the end of its stream. The encoder flushes its state, and none of the 197 hts-specs codec test vectors reads past the end.
+- A stripe, or a block of known size, may not declare a longer output than expected.
+- Bit packing takes 1 to 16 symbols and a packed length no longer than the unpacked one, both checked before the packed data is decoded.
+- In rANS Nx16, the run-length data may not be longer than what it expands to, and the order-1 frequency table is at most 1 MiB.
+
+The inputs are `crates/openreadout-seq/tests/fixtures/malformed/seq_cram_codecs-*.bin`, replayed by `tests/fuzz_regressions.rs`. Prior art: none.

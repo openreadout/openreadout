@@ -73,17 +73,13 @@ type FieldDecoder = (bool, usize, Box<dyn Fn(&[u8]) -> FieldValue>);
 
 fn field_decoder(dt: &Datatype) -> Option<FieldDecoder> {
     match dt {
-        Datatype::FixedPoint {
-            size,
-            byte_order,
-            layout,
-        } => {
-            let n = *size as usize;
+        Datatype::FixedPoint(t) => {
+            let n = t.size().get() as usize;
             if !matches!(n, 1 | 2 | 4 | 8) {
                 return None;
             }
-            let be = matches!(byte_order, DatatypeByteOrder::BigEndian);
-            let signed = layout.signed;
+            let be = matches!(t.byte_order(), DatatypeByteOrder::BigEndian);
+            let signed = t.layout().signed();
             Some((
                 false,
                 n,
@@ -107,11 +103,9 @@ fn field_decoder(dt: &Datatype) -> Option<FieldDecoder> {
                 }),
             ))
         }
-        Datatype::FloatingPoint {
-            size, byte_order, ..
-        } => {
-            let n = *size as usize;
-            let e = if matches!(byte_order, DatatypeByteOrder::BigEndian) {
+        Datatype::FloatingPoint(t) => {
+            let n = t.size().get() as usize;
+            let e = if matches!(t.byte_order(), DatatypeByteOrder::BigEndian) {
                 Endian::Big
             } else {
                 Endian::Little

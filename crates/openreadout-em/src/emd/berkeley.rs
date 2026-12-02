@@ -216,9 +216,8 @@ fn is_data_group(v: &AttrValue) -> bool {
 
 fn big_endian(d: &Datatype) -> bool {
     match d {
-        Datatype::FixedPoint { byte_order, .. } | Datatype::FloatingPoint { byte_order, .. } => {
-            *byte_order == DatatypeByteOrder::BigEndian
-        }
+        Datatype::FixedPoint(t) => t.byte_order() == DatatypeByteOrder::BigEndian,
+        Datatype::FloatingPoint(t) => t.byte_order() == DatatypeByteOrder::BigEndian,
         Datatype::Compound { members, .. } => {
             members.first().is_some_and(|m| big_endian(&m.datatype))
         }

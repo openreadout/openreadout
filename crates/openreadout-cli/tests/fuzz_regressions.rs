@@ -85,6 +85,17 @@ const BUNDLES: &[Bundle] = &[
     ),
     ("whole_eeglab", "", &["r.set", "r.fdt"], Some(0)),
     (
+        "whole_paravision",
+        "1",
+        &[
+            "1/acqp",
+            "1/method",
+            "1/pdata/1/visu_pars",
+            "1/pdata/1/2dseq",
+        ],
+        None,
+    ),
+    (
         "whole_vms",
         "",
         &[

@@ -12,6 +12,10 @@ ignore = [
     # `paste` (compile-time proc macro, no known vulnerability) is archived/unmaintained.
     # Only reachable through `zarrs` (OME-Zarr export); revisit when zarrs drops it.
     { id = "RUSTSEC-2024-0436", reason = "unmaintained compile-time macro pulled in by zarrs; no vulnerability" },
+    # `chrono` is unmaintained but has no known vulnerability. arrow-array and parquet (Parquet and
+    # Arrow IPC export) require it, and rmcp turns it on in schemars. OpenReadout's own code doesn't
+    # use it. Revisit when arrow-rs moves to another date crate.
+    { id = "RUSTSEC-2026-0543", reason = "unmaintained, no vulnerability; required by arrow-array and parquet" },
 ]
 
 [licenses]

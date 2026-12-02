@@ -252,16 +252,11 @@ pub fn dtype_name(d: &DType) -> String {
 
 /// Stored big-endian (samples are swapped on read).
 pub fn big_endian(d: &Datatype) -> bool {
-    matches!(
-        d,
-        Datatype::FixedPoint {
-            byte_order: DatatypeByteOrder::BigEndian,
-            ..
-        } | Datatype::FloatingPoint {
-            byte_order: DatatypeByteOrder::BigEndian,
-            ..
-        }
-    )
+    match d {
+        Datatype::FixedPoint(t) => t.byte_order() == DatatypeByteOrder::BigEndian,
+        Datatype::FloatingPoint(t) => t.byte_order() == DatatypeByteOrder::BigEndian,
+        _ => false,
+    }
 }
 
 /// Swap every `bps`-byte sample in place.
@@ -463,13 +458,14 @@ impl PlaneDataset {
                                             c.offset.get(2).copied().unwrap_or(0),
                                         ]
                                     };
-                                    (o, c.address, c.storage_size, c.filter_mask)
+                                    (o, c.address, c.storage_size, c.filter_mask().raw_bits())
                                 })
                                 .collect(),
                             filters: ds
                                 .filter_pipeline()
+                                .unwrap_or_default()
                                 .into_iter()
-                                .map(|f| (f.id, f.client_data))
+                                .map(|f| (f.id().get(), f.client_data().to_vec()))
                                 .collect(),
                         }
                     }

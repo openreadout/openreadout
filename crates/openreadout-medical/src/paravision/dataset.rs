@@ -161,15 +161,33 @@ impl Recon {
                     .collect()
             })
             .unwrap_or_default();
+        // The whole 2dseq must have a size that fits in 64 bits, so the offsets
+        // computed from it later cannot overflow.
+        core.iter()
+            .try_fold(u64::from(frames), |a, &v| a.checked_mul(u64::from(v)))
+            .and_then(|v| v.checked_mul(bytes as u64))
+            .ok_or_else(|| {
+                Error::corrupt(
+                    FORMAT_ID,
+                    format!(
+                        "{}: VisuCoreSize {core:?} times VisuCoreFrameCount {frames} overflows",
+                        visu_path.display()
+                    ),
+                )
+            })?;
         let mut notes = Vec::new();
-        let product: u64 = groups.iter().map(|g| u64::from(g.count)).product();
+        // `None` when the product overflows, which cannot match the frame count.
+        let product = groups
+            .iter()
+            .try_fold(1u64, |a, g| a.checked_mul(u64::from(g.count)));
         let mut axes: [Vec<usize>; 3] = Default::default();
-        let groups = if !groups.is_empty() && product == u64::from(frames) {
+        let groups = if !groups.is_empty() && product == Some(u64::from(frames)) {
             groups
         } else {
             if !groups.is_empty() {
+                let described = product.map_or_else(|| "more than 2^64".into(), |p| p.to_string());
                 notes.push(format!(
-                    "the frame groups describe {product} frames but VisuCoreFrameCount is {frames}: frames are listed as T"
+                    "the frame groups describe {described} frames but VisuCoreFrameCount is {frames}: frames are listed as T"
                 ));
             }
             vec![Group {
