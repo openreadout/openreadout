@@ -4376,7 +4376,7 @@ Used by:
 - [paste 1.0.15](https://github.com/dtolnay/paste)
 - [pastey 0.2.3](https://github.com/as1100k/pastey)
 - [pathdiff 0.2.3](https://github.com/Manishearth/pathdiff)
-- [pin-project-lite 0.2.17](https://github.com/taiki-e/pin-project-lite)
+- [pin-project-lite 0.2.19](https://github.com/taiki-e/pin-project-lite)
 - [portable-atomic 1.15.0](https://github.com/taiki-e/portable-atomic)
 - [proc-macro2 1.0.107](https://github.com/dtolnay/proc-macro2)
 - [quote 1.0.47](https://github.com/dtolnay/quote)
