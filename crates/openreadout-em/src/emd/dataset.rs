@@ -167,16 +167,11 @@ fn half_plane_member(d: &DType) -> Option<String> {
 }
 
 fn big_endian(d: &Datatype) -> bool {
-    matches!(
-        d,
-        Datatype::FixedPoint {
-            byte_order: DatatypeByteOrder::BigEndian,
-            ..
-        } | Datatype::FloatingPoint {
-            byte_order: DatatypeByteOrder::BigEndian,
-            ..
-        }
-    )
+    match d {
+        Datatype::FixedPoint(t) => t.byte_order() == DatatypeByteOrder::BigEndian,
+        Datatype::FloatingPoint(t) => t.byte_order() == DatatypeByteOrder::BigEndian,
+        _ => false,
+    }
 }
 
 /// The first column of a (bytes, frames) uint8 metadata dataset, as JSON.

@@ -81,8 +81,8 @@ impl SignalSource for Fast5Signal {
             .file
             .dataset(&p.signal)
             .map_err(|e| corrupt(format!("{}: {e}", p.signal)))?;
-        let filters = ds.filter_pipeline();
-        if !filters.iter().any(|f| f.id == FILTER_VBZ) {
+        let filters = ds.filter_pipeline().unwrap_or_default();
+        if !filters.iter().any(|f| f.id().get() == FILTER_VBZ) {
             return ds
                 .read_i16()
                 .map_err(|e| corrupt(format!("{}: {e}", p.signal)));
@@ -94,7 +94,7 @@ impl SignalSource for Fast5Signal {
                 "Only signal compressed with VBZ alone (as MinKNOW writes it) or with deflate is read.",
             ));
         }
-        let params: Vec<u32> = filters[0].client_data.clone();
+        let params: Vec<u32> = filters[0].client_data().to_vec();
         let n = ds
             .shape()
             .ok()
@@ -129,7 +129,7 @@ impl SignalSource for Fast5Signal {
             let mut raw = vec![0u8; c.storage_size as usize];
             f.read_exact_at(c.address, &mut raw)
                 .map_err(|e| Error::io(&self.path, e))?;
-            let v = if c.filter_mask & 1 == 1 {
+            let v = if c.filter_mask().raw_bits() & 1 == 1 {
                 raw.as_chunks::<2>()
                     .0
                     .iter()
@@ -291,10 +291,10 @@ pub fn open(input: &Input) -> Result<Fast5> {
         .map_or_else(
             || "none".into(),
             |d| {
-                let f = d.filter_pipeline();
-                if f.iter().any(|x| x.id == FILTER_VBZ) {
+                let f = d.filter_pipeline().unwrap_or_default();
+                if f.iter().any(|x| x.id().get() == FILTER_VBZ) {
                     "vbz"
-                } else if f.iter().any(|x| x.id == 1) {
+                } else if f.iter().any(|x| x.id().get() == 1) {
                     "gzip"
                 } else {
                     "none"

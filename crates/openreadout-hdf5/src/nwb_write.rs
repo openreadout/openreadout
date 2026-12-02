@@ -555,7 +555,7 @@ pub fn export_nwb(
             } else {
                 d.with_chunks(&[chunk_rows]);
             }
-            d.with_deflate(4);
+            d.with_deflate(hdf5_pure::DeflateLevel::Four);
         }
         d.set_attr("unit", text(s.report.unit.as_deref().unwrap_or("n/a")));
         d.set_attr("conversion", AttrValue::F64(1.0));
