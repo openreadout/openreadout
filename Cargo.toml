@@ -207,7 +207,7 @@ png = "0.18"
 tiny-skia = { version = "0.12", default-features = false, features = ["std"] }
 skrifa = { version = "0.50", default-features = false, features = ["std"] }
 # spreadsheets (plate-reader XLSX/XLS exports), pure Rust
-calamine = { version = "0.38", default-features = false }
+calamine = { version = "0.39", default-features = false }
 # zarr (pure Rust; only the filesystem store and gzip codec, no C codecs such as blosc/zstd-sys)
 zarrs = { version = "0.23", default-features = false, features = ["gzip"] }
 # Parquet / Arrow IPC export and the `index` tables (Apache-2.0). No default features: no zstd (C), brotli or zlib
