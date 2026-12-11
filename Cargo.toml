@@ -186,7 +186,7 @@ lzma-rs = "0.3"
 jpeg-decoder = { version = "0.3.2", default-features = false, features = ["platform_independent"] }
 dicom-toolkit-jpeg2000 = { version = "0.5", default-features = false, features = ["std"] }
 # JPEG 2000 with OpenJPEG-style mid-point reconstruction; pure Rust, no dependencies, no unsafe
-rust-j2k = "0.5"
+rust-j2k = "0.6"
 # DICOM JPEG-LS (lossless and near-lossless); pure Rust, no unsafe, depends only on thiserror
 pure_jpegls = "2.0"
 # TIFF WebP (50001) tiles; image-rs, pure Rust, forbid(unsafe_code)
@@ -207,7 +207,7 @@ png = "0.18"
 tiny-skia = { version = "0.12", default-features = false, features = ["std"] }
 skrifa = { version = "0.50", default-features = false, features = ["std"] }
 # spreadsheets (plate-reader XLSX/XLS exports), pure Rust
-calamine = { version = "0.38", default-features = false }
+calamine = { version = "0.40", default-features = false }
 # zarr (pure Rust; only the filesystem store and gzip codec, no C codecs such as blosc/zstd-sys)
 zarrs = { version = "0.23", default-features = false, features = ["gzip"] }
 # Parquet / Arrow IPC export and the `index` tables (Apache-2.0). No default features: no zstd (C), brotli or zlib
